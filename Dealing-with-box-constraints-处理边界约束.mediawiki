@@ -1,0 +1,5 @@
+Generally, there are three kinds of boxes, in terms of how they handle their constraints:
+
+ Those that try to be as big as possible. For example, the boxes used by Center and ListView.
+ Those that try to be the same size as their children. For example, the boxes used by Transform and Opacity.
+ Those that try to be a particular size. For example, the boxes used by Image and Text.
