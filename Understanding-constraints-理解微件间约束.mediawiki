@@ -1,0 +1,311 @@
+From：https://flutter.dev/docs/development/ui/layout/constraints
+
+Instead, first tell them that Flutter layout is very different from HTML layout (which is probably where they’re coming from), and then make them memorize the following rule:
+ Constraints go down. Sizes go up. Parent sets position.
+
+1. Constraints go down:微件的长宽限制来自父微件。没有这个前提，微件不能决定自身大小。<br/>
+2. Sizes go up：微件会将自身长宽限制告诉所有子微件，子微件设置长宽，反过来决定微件大小。<br/>
+3. Parent sets position：父微件决定微件的位置。<br/>
+
+====e.g.1====
+ Container(color Colors.red)
+红色充满整个屏幕。
+
+====e.g.2====
+ Container(width: 100, height: 100, color: Colors.red)
+屏幕要求红色充满整个屏幕。
+
+====e.g.3====
+ Center(
+   child: Container(width: 100, height: 100, color: Colors.red)
+ )
+屏幕要求Center微件充满整个屏幕，Center微件告诉子微件可以自己决定大小，但不能超出屏幕，并且显示在正中间。
+
+====e.g.4====
+ Align(
+   alignment: Alignment.bottomRight,
+   child: Container(width: 100, height: 100, color: Colors.red),
+ )
+Align微件告诉子微件可以自己决定大小，在有多余空间时，显示在右下角，没有多余空间显示在中间位置。
+
+====e.g.5====
+ Center(
+   child: Container(
+      color: Colors.red,
+      width: double.infinity,
+      height: double.infinity,
+   )
+ )
+红色充满整个屏幕。子微件指定充满整个父微件。
+
+====e.g.6====
+ Center(child: Container(color: Colors.red))
+红色充满整个屏幕。Container自己没有子微件，尽量充满整个父微件。
+
+====e.g.7====
+ Center(
+   child: Container(
+      color: Colors.red,
+      child: Container(color: Colors.green, width: 30, height: 30),
+   )
+ )
+屏幕中间显示一个30 × 30的绿色方块。父Container指定的红色被子微件覆盖。
+
+====e.g.8====
+ Center(
+   child: Container(
+     color: Colors.red,
+     padding: const EdgeInsets.all(20.0),
+     child: Container(color: Colors.green, width: 30, height: 30),
+   )
+ )
+屏幕中间显示一个30 × 30的绿色方块。围绕着一个20宽的红色方框。
+
+====e.g.9====
+ ConstrainedBox(
+   constraints: BoxConstraints(
+      minWidth: 70, 
+      minHeight: 70,
+      maxWidth: 150, 
+      maxHeight: 150,
+   ),
+   child: Container(color: Colors.red, width: 10, height: 10),
+ )
+红色充满整个屏幕。屏幕要求子微件需要充满整个屏幕，ConstrainedBox的限制未起效，
+同时Container虽然指定了长宽，受屏幕要求充满整个屏幕。
+屏幕限制 > ConstrainedBox(接受父微件限制) > Container(接受父微件限制)
+
+====e.g.10====
+ Center(
+   child: ConstrainedBox(
+      constraints: BoxConstraints(
+         minWidth: 70, 
+         minHeight: 70,
+         maxWidth: 150, 
+         maxHeight: 150,
+      ),
+      child: Container(color: Colors.red, width: 10, height: 10),
+   )    
+)
+屏幕中间显示70 × 70的红色方块
+Center微件告诉子微件可以是任意大小，不能超出屏幕范围。ConstrainedBox微件强加限制给子微件Container。
+受到最小长宽需要为70限制。
+
+====e.g.11====
+ Center(
+  child: ConstrainedBox(
+     constraints: BoxConstraints(
+        minWidth: 70, 
+        minHeight: 70,
+        maxWidth: 150, 
+        maxHeight: 150,
+        ),
+     child: Container(color: Colors.red, width: 1000, height: 1000),
+  )  
+ )
+屏幕中间显示150 × 150红色方块。
+Center微件告诉子微件可以是任意大小，不能超出屏幕范围。ConstrainedBox微件强加限制给子微件Container。
+受到最大长宽150的限制。
+
+====e.g.12====
+ Center(
+   child: ConstrainedBox(
+      constraints: BoxConstraints(
+         minWidth: 70, 
+         minHeight: 70,
+         maxWidth: 150, 
+         maxHeight: 150,
+      ),
+      child: Container(color: Colors.red, width: 100, height: 100),
+   ) 
+ )
+屏幕中间显示100 × 100红色方块。
+Center微件告诉子微件可以是任意大小，不能超出屏幕范围。ConstrainedBox微件强加限制给子微件Container。
+子微件Container长宽在70~150的限制内，可以按指定的显示。
+
+====e.g.13====
+ UnconstrainedBox(
+   child: Container(color: Colors.red, width: 20, height: 50),
+ )
+屏幕中间显示20 × 50红色方块。
+UnconstrainedBox指定子微件可以自己指定大小。
+
+====e.g.14====
+ UnconstrainedBox(
+   child: Container(color: Colors.red, width: 4000, height: 50),
+ )
+显示宽度超界的警告。
+UnconstrainedBox指定子微件可以自己指定大小，但是宽度超出了屏幕。
+
+====e.g.15====
+ OverflowBox(
+   minWidth: 0.0,
+   minHeight: 0.0,
+   maxWidth: double.infinity,
+   maxHeight: double.infinity,
+   child: Container(color: Colors.red, width: 4000, height: 50),
+ );
+在屏幕中间显示屏幕等宽，高50的红色方块。
+OverflowBox微件告诉子微件可以自己指定大小，但加上了限制，不能超出屏幕长宽。
+
+====e.g.16====
+ UnconstrainedBox(
+   child: Container(
+      color: Colors.red, 
+      width: double.infinity, 
+      height: 100,
+   )
+ )
+屏幕显示错误：BoxConstraints forces an infinite width.
+UnconstrainedBox告诉子微件可以自己指定大小，但是宽度指定为了无限宽，由于无法渲染，显示错误。
+
+====e.g.17====
+ UnconstrainedBox(
+   child: LimitedBox(
+      maxWidth: 100,
+      child: Container( 
+         color: Colors.red,
+         width: double.infinity, 
+         height: 100,
+      )
+   )
+ )
+屏幕中间显示100 × 100的红色方块。
+UnconstrainedBox指定子微件可以自己指定大小。LimitedBox限制子微件最大宽度为100。
+Container指定宽度为无限宽，这个受到父微件LimitedBox的最大宽度限制，只能为100。
+如果使用Center替换UnconstrainedBox，那么LimitedBox的限制不会起效。
+因为Center限制子微件长宽不能超出屏幕。
+
+====e.g.18====
+ FittedBox(
+   child: Text('Some Example Text.'),
+ )
+文本在屏幕中间，充满（拉伸）一行显示。
+
+====e.g.19====
+ Center(
+   child: FittedBox(
+      child: Text('Some Example Text.'),
+   )
+ )
+居中显示文本。没有拉伸。
+
+====e.g.20====
+ Center(
+   child: FittedBox(
+      child: Text('This is some very very very large text that is too big to fit a regular screen in a single line.'),
+   )
+ )
+文本字体被调整大小，显示在一行。
+
+====e.g.21====
+ Center(
+   child: Text('This is some very very very large text that is too big to fit a regular screen in a single line.'),
+ )
+屏幕中间，换行显示。
+
+====e.g.22====
+ FittedBox(
+   child: Container(
+      height: 20.0, 
+      width: double.infinity,
+   )
+ )
+终端显示错误。
+FittedBox只能渲染有指定宽度的。但宽度指定为无限宽时，由于无法渲染而报错。
+
+====e.g.23====
+ Row(
+   children:[
+      Container(color: Colors.red, child: Text('Hello!')),
+      Container(color: Colors.green, child: Text('Goodbye!')),
+   ]
+ )
+在一行先显示红色文本hello!，在显示绿色文本Goodbye！
+Row允许子微件按照指定大小显示。
+
+====e.g.24====
+ Row(
+   children:[
+      Container(color: Colors.red, child: Text('This is a very long text that won’t fit the line.')),
+      Container(color: Colors.green, child: Text('Goodbye!')),
+   ]
+ )
+文本超出屏幕警告。
+Row不对子微件进行长度限制，当子微件长度超出屏幕时出现警告。
+
+====e.g.25====
+ Row(
+   children:[
+      Expanded(
+         child: Container(color: Colors.red, child: Text('This is a very long text that won’t fit the line.'))
+      ),
+      Container(color: Colors.green, child: Text('Goodbye!')),
+   ]
+ )
+红色文本换行显示，绿色文本中间对齐显示。
+Expanded不指定宽度，占用剩下的宽度。
+
+====e.g.26====
+ Row(
+   children:[
+      Expanded(
+         child: Container(color: Colors.red, child: Text(‘This is a very long text that won’t fit the line.’)),
+      ),
+      Expanded(
+         child: Container(color: Colors.green, child: Text(‘Goodbye!’),
+      ),
+   ]
+ )
+红色文本和绿色文本，占用相同比例宽度。占满一行。
+
+====e.g.27====
+ Row(children:[
+  Flexible(
+    child: Container(color: Colors.red, child: Text('This is a very long text that won’t fit the line.'))),
+  Flexible(
+    child: Container(color: Colors.green, child: Text(‘Goodbye!’))),
+  ]
+ )
+红色文本和绿色文本一样宽度显示（以短的绿色文本宽度）。未占满一行。
+
+====e.g.28====
+ Scaffold(
+   body: Container(
+      color: blue,
+      child: Column(
+         children: [
+            Text('Hello!'),
+            Text('Goodbye!'),
+         ]
+      )))
+文本Hello！，Goodbye！并列显示，蓝色背景，文本同宽，与屏幕等高。
+Container告诉子微件可以自己指定大小，Container宽度同文本宽度一样。
+
+====e.g.29====
+ Scaffold(
+   body: SizedBox.expand(
+   child: Container(
+      color: blue,
+      child: Column(
+         children: [
+            Text('Hello!'),
+            Text('Goodbye!'),
+         ],
+      ))))
+文本并列显示，蓝色背景充满整个屏幕。
+
+;Tight vs. loose constraints 强约束 vs. 松约束
+ A tight constraint offers a single possibility, an exact size. In other words, a tight constraint has its 
+ maximum width equal to its minimum width; and has its maximum height equal to its minimum height.
+
+ A loose constraint, on the other hand, sets the maximum width and height, but lets the widget be as small as it 
+ wants. In other words, a loose constraint has a minimum width and height both equal to zero.
+
+;Learning the layout rules for specific widgets
+ If you try to guess, you’ll probably guess wrong. You can’t know exactly how a widget behaves unless you’ve 
+ read its documentation, or studied its source-code.
+
+ The layout source-code is usually complex, so it’s probably better to just read the documentation. However, if 
+ you decide to study the layout source-code, you can easily find it by using the navigating capabilities of your 
+ IDE.
